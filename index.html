@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>سونا للتوظيف - نظام إدارة مكتب التوظيف</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a"/>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img src="assets/logo.svg" alt="Sona Logo" class="logo"/>
+      <div class="brand-text">
+        <h1>سونا للتوظيف - العين</h1>
+        <small>لوحة إدارة مكتب التوظيف</small>
+      </div>
+    </div>
+    <nav class="user-nav">
+      <span id="currentUserBadge" class="badge"></span>
+      <button id="btnLogout" class="btn btn-secondary">تسجيل الخروج</button>
+    </nav>
+  </header>
+
+  <!-- Auth Screen -->
+  <section id="authScreen" class="screen visible">
+    <div class="card card-auth">
+      <h2>تسجيل الدخول</h2>
+      <form id="loginForm">
+        <label>اسم المستخدم</label>
+        <input id="username" required placeholder="اسم المستخدم" autocomplete="username"/>
+        <label>كلمة المرور</label>
+        <input id="password" type="password" required placeholder="كلمة المرور" autocomplete="current-password"/>
+        <small class="muted">الحساب الافتراضي: المستخدم <b>sona</b> و كلمة المرور <b>sona</b></small>
+        <button class="btn btn-primary" type="submit">دخول</button>
+      </form>
+      <details class="mt-2">
+        <summary>مشكلة في الدخول؟</summary>
+        <p>إن لم يعمل الحساب الافتراضي، امسح بيانات الموقع من المتصفح (الإعدادات &rarr; الخصوصية &rarr; محو بيانات الموقع) ثم أعد المحاولة.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- App Screen -->
+  <section id="appScreen" class="screen">
+    <aside class="sidebar">
+      <button class="nav-item active" data-target="dashboard">لوحة التحكم</button>
+      <div class="nav-label">العقود</div>
+      <button class="nav-item" data-target="contracts-temp">عقود مؤقتة</button>
+      <button class="nav-item" data-target="contracts-perm">العقود الدائمة</button>
+      <div class="nav-label">المالية</div>
+      <button class="nav-item" data-target="payments">الدفعات / المبيعات</button>
+      <button class="nav-item" data-target="reports">التقارير</button>
+      <div class="nav-label">المستخدمون</div>
+      <button class="nav-item" data-target="users">الموظفون / الصلاحيات</button>
+      <div class="nav-label">إعدادات</div>
+      <button class="nav-item" data-target="settings">إعدادات النظام</button>
+    </aside>
+
+    <main class="content">
+      <!-- Dashboard -->
+      <section id="dashboard" class="view visible">
+        <div class="grid-3">
+          <div class="stat-card">
+            <div class="stat-title">إجمالي العقود (اليوم)</div>
+            <div class="stat-value" id="statContractsToday">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">مبيعات اليوم (شامل الضريبة)</div>
+            <div class="stat-value" id="statSalesToday">0.00</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-title">عدد الموظفين</div>
+            <div class="stat-value" id="statUsers">0</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>مرحباً بك في نظام سونا للتوظيف</h3>
+          <p>نظام احترافي لإدارة مكتب التوظيف: العقود المؤقتة والدائمة، الدفعات والضرائب %5، التقارير، وإدارة المستخدمين.</p>
+        </div>
+      </section>
+
+      <!-- Temporary Contracts -->
+      <section id="contracts-temp" class="view">
+        <div class="view-header">
+          <h2>عقود التوظيف المؤقتة</h2>
+          <button class="btn btn-primary" id="btnNewTempContract">+ عقد مؤقت جديد</button>
+        </div>
+
+        <form id="tempContractForm" class="card form-grid hidden">
+          <h3>بيانات العقد المؤقت</h3>
+          <div class="grid-2">
+            <div>
+              <label>الطرف الأول</label>
+              <input value="سونا للتوظيف - العين" disabled/>
+            </div>
+            <div>
+              <label>الطرف الثاني (يدوياً)</label>
+              <input id="t_secondParty" placeholder="اسم الطرف الثاني" required/>
+            </div>
+          </div>
+
+          <h4>بيانات الموظف (الطرف الثالث)</h4>
+          <div class="grid-3">
+            <div>
+              <label>اسم الموظف</label>
+              <input id="t_empName" placeholder="اسم الموظف" required/>
+            </div>
+            <div>
+              <label>المهنة</label>
+              <input id="t_empJob" placeholder="مثال: عامل صالون"/>
+            </div>
+            <div>
+              <label>الراتب الشهري (درهم)</label>
+              <input id="t_empSalary" type="number" min="0" step="0.01" placeholder="0.00" required/>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label>الطرف الثالث (يدوياً)</label>
+              <input id="t_thirdParty" placeholder="اسم الطرف الثالث (اختياري)"/>
+            </div>
+            <div>
+              <label>هاتف الموظف (اختياري)</label>
+              <input id="t_empPhone" placeholder="+971..." />
+            </div>
+          </div>
+
+          <label>الشروط والأحكام</label>
+          <textarea id="t_terms" rows="4" placeholder="اكتب الشروط والأحكام هنا..."></textarea>
+
+          <h4>التواقيع</h4>
+          <div class="grid-3">
+            <div class="sig-block">
+              <label>توقيع الطرف الأول (سونا)</label>
+              <canvas class="signature" id="t_sig1"></canvas>
+              <div class="sig-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-clear="#t_sig1">مسح</button>
+              </div>
+            </div>
+            <div class="sig-block">
+              <label>توقيع الطرف الثاني</label>
+              <canvas class="signature" id="t_sig2"></canvas>
+              <div class="sig-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-clear="#t_sig2">مسح</button>
+              </div>
+            </div>
+            <div class="sig-block">
+              <label>توقيع الطرف الثالث</label>
+              <canvas class="signature" id="t_sig3"></canvas>
+              <div class="sig-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-clear="#t_sig3">مسح</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">حفظ العقد</button>
+            <button class="btn btn-secondary" type="button" id="t_btnPrint">طباعة/حفظ PDF</button>
+            <button class="btn btn-danger" type="button" id="t_btnCancel">إلغاء</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h3>سجل العقود المؤقتة</h3>
+          <table class="table" id="t_table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الطرف الثاني</th>
+                <th>الموظف</th>
+                <th>الراتب</th>
+                <th>تاريخ الإنشاء</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Permanent Contracts -->
+      <section id="contracts-perm" class="view">
+        <div class="view-header">
+          <h2>العقود الدائمة</h2>
+          <button class="btn btn-primary" id="btnNewPermContract">+ عقد دائم جديد</button>
+        </div>
+
+        <form id="permContractForm" class="card form-grid hidden">
+          <h3>بيانات العقد الدائم</h3>
+          <div class="grid-2">
+            <div>
+              <label>الطرف الأول</label>
+              <input value="سونا للتوظيف - العين" disabled/>
+            </div>
+            <div>
+              <label>القيمة المالية (درهم)</label>
+              <input id="p_amount" type="number" min="0" step="0.01" placeholder="0.00" required/>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label>تاريخ البداية</label>
+              <input id="p_start" type="date" required/>
+            </div>
+            <div>
+              <label>تاريخ النهاية</label>
+              <input id="p_end" type="date" required/>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="checkbox">
+              <input type="checkbox" id="p_hasGuarantee"/>
+              <label for="p_hasGuarantee">هل يوجد ضمان؟</label>
+            </div>
+            <div>
+              <label>مدة الضمان (أيام)</label>
+              <input id="p_guaranteeDays" type="number" min="0" step="1" disabled placeholder="0"/>
+            </div>
+          </div>
+
+          <h4>الطرف الثاني (الكفيل)</h4>
+          <div class="grid-3">
+            <div>
+              <label>اسم الكفيل</label>
+              <input id="p_sponsorName" required/>
+            </div>
+            <div>
+              <label>هاتف الكفيل</label>
+              <input id="p_sponsorPhone" placeholder="+971..." required/>
+            </div>
+            <div>
+              <label>الجنسية</label>
+              <input id="p_sponsorNationality" placeholder="الجنسية" required/>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>مكان السكن</label>
+              <input id="p_sponsorAddress" placeholder="العين - ..."/>
+            </div>
+            <div>
+              <label>هوية الكفيل (صورة)</label>
+              <input id="p_sponsorId" type="file" accept="image/*"/>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>جواز الكفيل (صورة)</label>
+              <input id="p_sponsorPassport" type="file" accept="image/*"/>
+            </div>
+            <div>
+              <label>رقم هاتف الموظف (إن وجد)</label>
+              <input id="p_empPhone" placeholder="+971..."/>
+            </div>
+          </div>
+
+          <h4>الطرف الثالث (الموظف)</h4>
+          <div class="grid-3">
+            <div>
+              <label>اسم الموظف</label>
+              <input id="p_empName" required/>
+            </div>
+            <div>
+              <label>المهنة</label>
+              <input id="p_empJob" placeholder="مثال: حلاق"/>
+            </div>
+            <div>
+              <label>الراتب الشهري (درهم)</label>
+              <input id="p_empSalary" type="number" min="0" step="0.01" placeholder="0.00"/>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>جواز الموظف (صورة)</label>
+              <input id="p_empPassport" type="file" accept="image/*"/>
+            </div>
+            <div>
+              <label>إقامة/هوية الموظف (صورة)</label>
+              <input id="p_empId" type="file" accept="image/*"/>
+            </div>
+          </div>
+
+          <label>شروط المكتب مع الكفيل</label>
+          <textarea id="p_terms" rows="4" placeholder="اكتب شروط المكتب هنا..."></textarea>
+
+          <h4>التواقيع</h4>
+          <div class="grid-2">
+            <div class="sig-block">
+              <label>توقيع الكفيل</label>
+              <canvas class="signature" id="p_sigSponsor"></canvas>
+              <div class="sig-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-clear="#p_sigSponsor">مسح</button>
+              </div>
+            </div>
+            <div class="sig-block">
+              <label>توقيع سونا للتوظيف</label>
+              <canvas class="signature" id="p_sigSona"></canvas>
+              <div class="sig-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-clear="#p_sigSona">مسح</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">حفظ العقد</button>
+            <button class="btn btn-secondary" type="button" id="p_btnPrint">طباعة/حفظ PDF</button>
+            <button class="btn btn-danger" type="button" id="p_btnCancel">إلغاء</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h3>سجل العقود الدائمة</h3>
+          <table class="table" id="p_table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الكفيل</th>
+                <th>الموظف</th>
+                <th>المبلغ</th>
+                <th>من - إلى</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Payments -->
+      <section id="payments" class="view">
+        <div class="view-header">
+          <h2>الدفعات / المبيعات</h2>
+          <button class="btn btn-primary" id="btnNewPayment">+ إضافة دفعة</button>
+        </div>
+
+        <form id="paymentForm" class="card form-grid hidden">
+          <div class="grid-3">
+            <div>
+              <label>التاريخ</label>
+              <input id="pay_date" type="date" required/>
+            </div>
+            <div>
+              <label>الموظف المسؤول</label>
+              <select id="pay_employee" required></select>
+            </div>
+            <div>
+              <label>طريقة الدفع</label>
+              <select id="pay_method" required>
+                <option value="نقداً">نقداً</option>
+                <option value="بطاقة">بطاقة</option>
+                <option value="تحويل بنكي">تحويل بنكي</option>
+                <option value="أخرى">أخرى</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div>
+              <label>الوصف / مرجع العقد</label>
+              <input id="pay_desc" placeholder="مثال: رسوم عقد دائم #15"/>
+            </div>
+            <div>
+              <label>المبلغ قبل الضريبة</label>
+              <input id="pay_amount" type="number" min="0" step="0.01" placeholder="0.00" required/>
+            </div>
+            <div>
+              <label>الضريبة %5 (تلقائي)</label>
+              <input id="pay_vat" type="number" min="0" step="0.01" placeholder="0.00" disabled/>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label>الإجمالي شامل الضريبة</label>
+              <input id="pay_total" type="number" min="0" step="0.01" placeholder="0.00" disabled/>
+            </div>
+            <div class="checkbox">
+              <input type="checkbox" id="pay_paid"/>
+              <label for="pay_paid">تم التحصيل</label>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">حفظ الدفعة</button>
+            <button class="btn btn-danger" type="button" id="pay_btnCancel">إلغاء</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h3>سجل الدفعات</h3>
+          <table class="table" id="pay_table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>التاريخ</th>
+                <th>الموظف</th>
+                <th>الطريقة</th>
+                <th>الوصف</th>
+                <th>المبلغ</th>
+                <th>الضريبة</th>
+                <th>الإجمالي</th>
+                <th>حالة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Reports -->
+      <section id="reports" class="view">
+        <div class="view-header">
+          <h2>التقارير</h2>
+        </div>
+        <div class="card form-grid">
+          <div class="grid-3">
+            <div>
+              <label>من تاريخ</label>
+              <input id="r_from" type="date"/>
+            </div>
+            <div>
+              <label>إلى تاريخ</label>
+              <input id="r_to" type="date"/>
+            </div>
+            <div>
+              <label>الموظف</label>
+              <select id="r_employee"><option value="">الكل</option></select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>طريقة الدفع</label>
+              <select id="r_method">
+                <option value="">الكل</option>
+                <option>نقداً</option>
+                <option>بطاقة</option>
+                <option>تحويل بنكي</option>
+                <option>أخرى</option>
+              </select>
+            </div>
+            <div>
+              <button id="btnRunReport" class="btn btn-primary" style="margin-top:28px">تشغيل التقرير</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>ملخص</h3>
+          <div class="grid-3">
+            <div class="stat-card small">
+              <div class="stat-title">عدد الدفعات</div>
+              <div class="stat-value" id="r_count">0</div>
+            </div>
+            <div class="stat-card small">
+              <div class="stat-title">إجمالي المبالغ (قبل الضريبة)</div>
+              <div class="stat-value" id="r_sum">0.00</div>
+            </div>
+            <div class="stat-card small">
+              <div class="stat-title">إجمالي شامل الضريبة</div>
+              <div class="stat-value" id="r_total">0.00</div>
+            </div>
+          </div>
+          <button id="btnPrintReport" class="btn btn-secondary">طباعة/حفظ PDF</button>
+        </div>
+
+        <div class="card">
+          <h3>تفاصيل العمليات</h3>
+          <table class="table" id="r_table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>التاريخ</th>
+                <th>الموظف</th>
+                <th>الطريقة</th>
+                <th>الوصف</th>
+                <th>قبل الضريبة</th>
+                <th>الضريبة</th>
+                <th>الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Users -->
+      <section id="users" class="view">
+        <div class="view-header">
+          <h2>الموظفون / الصلاحيات</h2>
+          <button class="btn btn-primary" id="btnNewUser">+ إضافة مستخدم</button>
+        </div>
+
+        <form id="userForm" class="card form-grid hidden">
+          <div class="grid-3">
+            <div>
+              <label>اسم الدخول</label>
+              <input id="u_username" required/>
+            </div>
+            <div>
+              <label>الاسم الظاهر</label>
+              <input id="u_display" required/>
+            </div>
+            <div>
+              <label>الدور</label>
+              <select id="u_role" required>
+                <option value="admin">مسؤول</option>
+                <option value="staff">موظف</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>كلمة المرور</label>
+              <input id="u_password" type="password" required/>
+            </div>
+            <div class="checkbox">
+              <input type="checkbox" id="u_forceReset"/>
+              <label for="u_forceReset">إجبار تغيير كلمة المرور عند الدخول</label>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">حفظ المستخدم</button>
+            <button class="btn btn-danger" type="button" id="u_btnCancel">إلغاء</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <h3>سجل المستخدمين</h3>
+          <table class="table" id="u_table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>المستخدم</th>
+                <th>الاسم</th>
+                <th>الدور</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="settings" class="view">
+        <div class="view-header">
+          <h2>إعدادات النظام</h2>
+        </div>
+        <form id="settingsForm" class="card form-grid">
+          <div class="grid-3">
+            <div>
+              <label>اسم المكتب</label>
+              <input id="s_officeName" value="سونا للتوظيف - العين"/>
+            </div>
+            <div>
+              <label>الرقم الضريبي (TRN)</label>
+              <input id="s_vatNumber" placeholder="1000-XXXX-XXXX"/>
+            </div>
+            <div class="checkbox">
+              <input type="checkbox" id="s_showVat" checked/>
+              <label for="s_showVat">إظهار الرقم الضريبي في الطباعة</label>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>نسبة الضريبة</label>
+              <input id="s_vatRate" type="number" value="5" min="0" step="0.1"/> 
+              <small class="muted">% تطبق تلقائياً على الدفعات</small>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">حفظ الإعدادات</button>
+            <button class="btn btn-danger" type="button" id="btnResetDB">إعادة ضبط قاعدة البيانات (محلي)</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </section>
+
+  <template id="rowActionsTpl">
+    <div class="row-actions">
+      <button class="btn btn-sm btn-secondary act-edit">تعديل</button>
+      <button class="btn btn-sm btn-danger act-del">حذف</button>
+      <button class="btn btn-sm btn-outline act-print">طباعة</button>
+    </div>
+  </template>
+
+  <script src="db.js"></script>
+  <script src="signature.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
